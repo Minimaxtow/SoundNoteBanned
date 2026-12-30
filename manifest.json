@@ -1,0 +1,11 @@
+{
+  "name": "SoundNoteBanned",
+  "short_name": "SNB",
+  "start_url": "./?v=5",
+  "display": "standalone",
+  "background_color": "#0a0a0c",
+  "theme_color": "#0a0a0c",
+  "icons": [
+    { "src": "cover.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
