@@ -25,23 +25,31 @@ function toggleLike(id, e) {
   renderLists();
 }
 
-function playIndex(idx) {
-  const changed = idx !== currentIdx || !audio.src;
-  currentIdx = (idx + tracks.length) % tracks.length;
+function playIndex(idx, forceRestart = false) {
+  const nextIdx = (idx + tracks.length) % tracks.length;
+  const changed = forceRestart || nextIdx !== currentIdx || !audio.getAttribute("src");
+  currentIdx = nextIdx;
   const t = tracks[currentIdx];
+
   if (changed) {
     audio.src = t.file;
+    audio.currentTime = 0;
     document.getElementById("miniTitle").textContent = t.title;
     document.getElementById("miniAuthor").textContent = t.author;
     document.getElementById("miniCover").src = t.cover;
   }
-  audio.paused ? audio.play() : audio.pause();
+
+  if (changed || audio.paused) {
+    audio.play().catch(() => {});
+  } else {
+    audio.pause();
+  }
   renderLists();
 }
 
 function makeRow(t, idx) {
   const row = document.createElement("div");
-  const isCurrent = idx === currentIdx && Boolean(audio.src);
+  const isCurrent = idx === currentIdx && Boolean(audio.getAttribute("src"));
   const isLiked = likes.includes(t.id);
   row.className = "track" + (isCurrent ? " active" : "");
   row.innerHTML = `
@@ -50,7 +58,7 @@ function makeRow(t, idx) {
       <div class="track-title">${t.title}</div>
       <div class="track-author">${t.author}</div>
     </div>
-    <button class="icon-btn ${isLiked ? "liked" : ""}">${isLiked ? "♥" : "♡"}</button>`;
+    <button class="icon-btn ${isLiked ? "liked" : ""}" type="button">${isLiked ? "♥" : "♡"}</button>`;
   row.onclick = () => playIndex(idx);
   row.querySelector("button").onclick = (e) => toggleLike(t.id, e);
   return row;
@@ -81,20 +89,14 @@ searchInput.oninput = () => {
 
 document.getElementById("heroPlay").onclick = () => playIndex(0);
 miniPlay.onclick = () => playIndex(currentIdx);
-document.getElementById("miniNext").onclick = () => {
-  audio.src = "";
-  playIndex(currentIdx + 1);
-};
+document.getElementById("miniNext").onclick = () => playIndex(currentIdx + 1, true);
 
 audio.ontimeupdate = () => {
   if (audio.duration) seekBar.value = Math.round((audio.currentTime / audio.duration) * 100);
 };
 audio.onplay = renderLists;
 audio.onpause = renderLists;
-audio.onended = () => {
-  audio.src = "";
-  playIndex(currentIdx + 1);
-};
+audio.onended = () => playIndex(currentIdx + 1, true);
 seekBar.oninput = () => {
   if (audio.duration) audio.currentTime = (seekBar.value / 100) * audio.duration;
 };
