@@ -1,10 +1,9 @@
 const TOKEN = process.env.BOT_TOKEN;
 if (!TOKEN) {
-  throw new Error("9124172031:AAGxYyE474dMzMnQqNfA6NT6CcJe0578
-WX8");
+  throw new Error("Задай переменную окружения BOT_TOKEN");
 }
 
-const API = `https://telegram.org{TOKEN}`;
+const API = "https://telegram.org" + TOKEN;
 let offset = 0;
 
 async function tg(method, body = {}) {
