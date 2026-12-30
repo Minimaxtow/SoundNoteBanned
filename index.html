@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>SoundNoteBanned</title>
+  <link rel="manifest" href="manifest.json">
+  <style>
+    :root{--bg:#0a0a0c;--card:#18181c;--line:#26262c;--text:#f5f5f7;--muted:#8e8e98;--accent:#3b82f6;--accent2:#7c3aed}
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;padding-bottom:136px}
+    .app{max-width:460px;margin:0 auto;padding:12px 14px}
+    .header{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+    .brand{display:flex;align-items:center;gap:8px;font-weight:800;font-size:16px}
+    .badge{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;font-size:12px;padding:5px 8px;border-radius:8px;letter-spacing:.5px}
+    .search{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--text);font-size:14px;margin-bottom:14px;outline:none}
+    .hero{background:linear-gradient(135deg,#1d2d50,#3b1d5e);border-radius:16px;padding:16px;display:flex;align-items:center;gap:14px;margin-bottom:16px}
+    .hero img{width:76px;height:76px;border-radius:12px;object-fit:cover;flex-shrink:0}
+    .hero h2{margin:0 0 4px;font-size:17px}
+    .hero p{margin:0 0 10px;font-size:12px;color:#d1d5db}
+    .btn{border:0;border-radius:10px;padding:9px 14px;background:var(--accent);color:#fff;font-weight:700;font-size:13px;cursor:pointer}
+    .btn.full{width:100%;margin-top:8px;padding:11px}
+    .btn.sec{background:#25252b;color:var(--text)}
+    .sec-title{font-size:15px;font-weight:700;margin:4px 0 10px}
+    .track{display:flex;align-items:center;gap:11px;padding:8px;border-radius:12px;background:var(--card);margin-bottom:8px;cursor:pointer}
+    .track.active{border:1px solid var(--accent)}
+    .track img{width:48px;height:48px;border-radius:9px;object-fit:cover;flex-shrink:0}
+    .track-info{flex:1;min-width:0}
+    .track-title{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .track-author{font-size:12px;color:var(--muted);margin-top:2px}
+    .icon-btn{background:none;border:0;color:var(--muted);font-size:18px;padding:6px;cursor:pointer}
+    .icon-btn.liked{color:#ef4444}
+    .panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+    .input{width:100%;padding:10px 12px;margin-top:8px;border-radius:10px;border:1px solid var(--line);background:#101014;color:var(--text);font-size:14px}
+    .hint{font-size:12px;color:var(--muted);margin-top:8px;line-height:1.4}
+    .mini{position:fixed;left:0;right:0;bottom:58px;background:#16161b;border-top:1px solid var(--line);padding:8px 14px}
+    .mini-inner{max-width:460px;margin:0 auto}
+    .mini-row{display:flex;align-items:center;gap:10px}
+    .mini img{width:38px;height:38px;border-radius:8px;object-fit:cover}
+    .seek{width:100%;accent-color:var(--accent);margin:6px 0 0;height:4px}
+    .tabbar{position:fixed;left:0;right:0;bottom:0;height:58px;background:#111115;border-top:1px solid var(--line);display:flex;justify-content:center}
+    .tabbar-inner{width:100%;max-width:460px;display:grid;grid-template-columns:repeat(3,1fr)}
+    .tab{background:none;border:0;color:var(--muted);font-size:11px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer}
+    .tab span{font-size:17px}
+    .tab.on{color:#fff;font-weight:700}
+    .hide{display:none}
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="header">
+      <div class="brand">
+        <div class="badge">SNB</div>
+        <div>SoundNoteBanned</div>
+      </div>
+      <div style="font-size:12px;color:var(--muted)">сив4ик</div>
+    </div>
+
+    <div id="viewHome">
+      <input id="searchInput" class="search" type="search" placeholder="Поиск треков и исполнителей">
+      <div class="hero">
+        <img src="cover.png" alt="Обложка">
+        <div>
+          <h2>Новый год новый тренд</h2>
+          <p>сив4ик · Релиз</p>
+          <button id="heroPlay" class="btn">▶ Слушать</button>
+        </div>
+      </div>
+      <div class="sec-title">Треки</div>
+      <div id="homeList"></div>
+    </div>
+
+    <div id="viewLib" class="hide">
+      <div class="sec-title">Моя музыка</div>
+      <div id="libList"></div>
+    </div>
+
+    <div id="viewProfile" class="hide">
+      <div class="sec-title">Профиль и вход</div>
+      <div class="panel">
+        <div id="loginBox">
+          <b>Вход по коду на почту</b>
+          <div class="hint">Отправитель: soundnotebanned@yandex.ru</div>
+          <input id="emailInput" class="input" type="email" placeholder="name@example.com">
+          <button id="sendCodeBtn" class="btn full">Отправить 6-значный код</button>
+          <div id="codeWrap" class="hide">
+            <input id="codeInput" class="input" type="text" inputmode="numeric" maxlength="6" placeholder="Код из письма (6 цифр)">
+            <button id="verifyCodeBtn" class="btn full">Подтвердить код</button>
+          </div>
+        </div>
+        <div id="userBox" class="hide">
+          <div id="userEmail" style="font-weight:700;margin-bottom:6px"></div>
+          <div class="hint">Аккаунт активен в SoundNoteBanned.</div>
+          <button id="logoutBtn" class="btn full sec">Выйти</button>
+        </div>
+        <div id="authMsg" class="hint"></div>
+      </div>
+      <div class="hint" style="text-align:center;margin-top:14px">
+        SoundNoteBanned · вопросы прав: soundnotebanned@yandex.ru
+      </div>
+    </div>
+  </div>
+
+  <div class="mini">
+    <div class="mini-inner">
+      <div class="mini-row">
+        <img id="miniCover" src="cover.png" alt="Обложка">
+        <div class="track-info">
+          <div id="miniTitle" class="track-title">Новый год новый тренд</div>
+          <div id="miniAuthor" class="track-author">сив4ик</div>
+        </div>
+        <button id="miniPlay" class="icon-btn" style="color:#fff">▶</button>
+        <button id="miniNext" class="icon-btn" style="color:#fff">⏭</button>
+      </div>
+      <input id="seekBar" class="seek" type="range" min="0" max="100" value="0">
+    </div>
+  </div>
+
+  <nav class="tabbar">
+    <div class="tabbar-inner">
+      <button class="tab on" data-tab="home"><span>⌂</span>Главная</button>
+      <button class="tab" data-tab="lib"><span>♫</span>Моя музыка</button>
+      <button class="tab" data-tab="profile"><span>☺</span>Профиль</button>
+    </div>
+  </nav>
+
+  <audio id="audio"></audio>
+  <script src="https://jsdelivr.net"></script>
+  <script src="app.js"></script>
+</body>
+</html>
