@@ -60,9 +60,10 @@
 
   function inspectText(text) {
     const low = text.toLowerCase();
-    const profanity = badRoots.filter((w) => low.includes(w));
-    const rights = copyrightHints.filter((w) => low.includes(w));
-    return { profanity, rights };
+    return {
+      profanity: badRoots.filter((w) => low.includes(w)),
+      rights: copyrightHints.filter((w) => low.includes(w))
+    };
   }
 
   const panel = document.createElement("div");
